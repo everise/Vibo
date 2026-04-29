@@ -31,6 +31,128 @@
   --window-controls-safe-top: 42px;
 }
 
+/* ============================================================
+ * Windows-only 自绘标题栏（VS Code 风格的菜单整合到标题栏）
+ * macOS / Linux 通过 :root[data-platform] 不应用相关定位变量。
+ * ============================================================ */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
+}
+
+/* Windows: 标题栏已占据顶部 36px，内嵌视图无需为 mac 流量灯保留偏移 */
+html[data-platform='win32'] {
+  --window-controls-safe-top: 0px;
+}
+
+.app-shell-content {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell-content > * {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+.window-titlebar {
+  flex: 0 0 36px;
+  height: 36px;
+  display: flex;
+  align-items: stretch;
+  z-index: 1000;
+  -webkit-app-region: drag;
+  background: transparent;
+  /* 给系统窗口控制按钮（最小化 / 最大化 / 关闭）预留宽度 */
+  padding-right: 138px;
+  user-select: none;
+}
+
+.window-titlebar-menu {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  padding-left: 6px;
+  -webkit-app-region: no-drag;
+}
+
+.window-titlebar-menu-item {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary, rgba(243, 244, 246, 0.78));
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  height: 100%;
+  padding: 0 10px;
+  cursor: pointer;
+  border-radius: 6px;
+  margin: 4px 1px;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.window-titlebar-menu-item:hover {
+  background: var(--surface-hover, rgba(243, 244, 246, 0.08));
+  color: var(--text-primary, #f3f4f6);
+}
+
+.window-titlebar-menu-item:active,
+.window-titlebar-menu-item:focus-visible {
+  background: var(--surface-selected, rgba(243, 244, 246, 0.12));
+  color: var(--text-primary, #f3f4f6);
+  outline: none;
+}
+
+.window-titlebar-drag {
+  flex: 1 1 auto;
+  height: 100%;
+  -webkit-app-region: drag;
+}
+
+.window-titlebar-title {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  transform: translateX(-50%);
+  color: var(--text-secondary, rgba(243, 244, 246, 0.78));
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  -webkit-app-region: drag;
+}
+
+.window-titlebar {
+  position: relative;
+}
+
+/* Windows: 设置窗口的 fixed overlay 下移 36px，避免覆盖标题栏 */
+html[data-platform='win32'] .settings-overlay-shell {
+  top: 36px;
+}
+
+/* Windows: 设置窗口侧栏 / 主内容顶部需与标题栏留出间距
+   （macOS/Linux 不受影响，由 --window-controls-safe-top 控制） */
+html[data-platform='win32'] .settings-layout-sidebar {
+  padding-top: 16px;
+}
+html[data-platform='win32'] .settings-layout-main {
+  padding-top: 16px;
+}
+
+
 :root,
 :root[data-theme='light'] {
   color-scheme: light;

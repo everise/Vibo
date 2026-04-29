@@ -8,6 +8,7 @@ import { LauncherView } from '@renderer/features/launcher/LauncherView';
 import { ProjectHomeView } from '@renderer/features/project-home/ProjectHomeView';
 import { SettingsWindowView } from '@renderer/features/settings/SettingsWindowView';
 import { tRenderer } from './i18n';
+import { WindowTitleBar } from './WindowTitleBar';
 
 type BootstrapState =
   | {
@@ -106,12 +107,36 @@ export function AppRoot(): ReactElement {
   }
 
   if (state.context.kind === 'launcher') {
-    return <LauncherView />;
+    return (
+      <div className="app-shell">
+        <WindowTitleBar context={state.context} />
+        <div className="app-shell-content">
+          <LauncherView />
+        </div>
+      </div>
+    );
   }
 
   if (state.context.kind === 'settings') {
-    return <SettingsWindowView />;
+    return (
+      <div className="app-shell">
+        <WindowTitleBar
+          context={state.context}
+          title={tRenderer('app.settings.windowTitle')}
+        />
+        <div className="app-shell-content">
+          <SettingsWindowView />
+        </div>
+      </div>
+    );
   }
 
-  return <ProjectHomeView projectBootstrap={state.projectBootstrap!} />;
+  return (
+    <div className="app-shell">
+      <WindowTitleBar context={state.context} />
+      <div className="app-shell-content">
+        <ProjectHomeView projectBootstrap={state.projectBootstrap!} />
+      </div>
+    </div>
+  );
 }

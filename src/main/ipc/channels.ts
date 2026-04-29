@@ -49,6 +49,10 @@ export const ipcChannels = {
   renameTerminalSession: 'terminal:rename-session',
   terminalEvent: 'terminal:event',
   menuCommand: 'menu:command',
+  getPlatform: 'app:get-platform',
+  getTopMenus: 'menu:get-top-menus',
+  popupTopMenu: 'menu:popup-top-menu',
+  menuUpdated: 'menu:updated',
   appConfigUpdated: 'app:config-updated',
   globalSkillsUpdated: 'app:global-skills-updated',
 } as const;

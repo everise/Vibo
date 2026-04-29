@@ -1,7 +1,11 @@
 import { BrowserWindow, ipcMain } from 'electron';
 
 import type { AppServices } from '@main/app/bootstrap';
-import { refreshApplicationMenu } from '@main/app/application-menu';
+import {
+  getCachedTopMenuLabels,
+  popupTopMenu,
+  refreshApplicationMenu,
+} from '@main/app/application-menu';
 import { setMainLocale } from '@main/app/i18n';
 import {
   broadcastAppConfigUpdated,
@@ -113,10 +117,32 @@ export function registerIpcHandlers(services: AppServices): void {
   ipcMain.removeHandler(ipcChannels.resizeTerminal);
   ipcMain.removeHandler(ipcChannels.closeTerminalSession);
   ipcMain.removeHandler(ipcChannels.renameTerminalSession);
+  ipcMain.removeHandler(ipcChannels.getPlatform);
+  ipcMain.removeHandler(ipcChannels.getTopMenus);
+  ipcMain.removeHandler(ipcChannels.popupTopMenu);
 
   ipcMain.handle(ipcChannels.getWindowContext, (event) => {
     return getWindowContext(event.sender.id);
   });
+
+  ipcMain.handle(ipcChannels.getPlatform, () => {
+    return process.platform;
+  });
+
+  ipcMain.handle(ipcChannels.getTopMenus, () => {
+    return getCachedTopMenuLabels();
+  });
+
+  ipcMain.handle(
+    ipcChannels.popupTopMenu,
+    (event, request: { index: number; x: number; y: number }) => {
+      const browserWindow = BrowserWindow.fromWebContents(event.sender);
+      if (!browserWindow || browserWindow.isDestroyed()) {
+        return;
+      }
+      popupTopMenu(browserWindow, request.index, request.x, request.y);
+    },
+  );
 
   ipcMain.handle(ipcChannels.getAppConfig, () => {
     return services.projectService.readAppConfig();

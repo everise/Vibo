@@ -72,9 +72,14 @@ export type TerminalEventListener = (event: TerminalEvent) => void;
 export type MenuCommandListener = (command: MenuCommand) => void;
 export type AppConfigUpdatedListener = (appConfig: AppConfig) => void;
 export type GlobalSkillsUpdatedListener = () => void;
+export type TopMenuLabel = { index: number; label: string };
+export type MenuUpdatedListener = (labels: TopMenuLabel[]) => void;
 
 export interface ViboApi {
   getWindowContext: () => Promise<WindowContext | null>;
+  getPlatform: () => Promise<NodeJS.Platform>;
+  getTopMenus: () => Promise<TopMenuLabel[]>;
+  popupTopMenu: (request: { index: number; x: number; y: number }) => Promise<void>;
   getAppConfig: () => Promise<AppConfig>;
   updateAppConfig: (request: UpdateAppConfigRequest) => Promise<AppConfig>;
   openSettingsWindow: () => Promise<void>;
@@ -138,6 +143,7 @@ export interface ViboApi {
   ) => Promise<TerminalSessionRecord | null>;
   onTerminalEvent: (listener: TerminalEventListener) => () => void;
   onMenuCommand: (listener: MenuCommandListener) => () => void;
+  onMenuUpdated: (listener: MenuUpdatedListener) => () => void;
   onAppConfigUpdated: (listener: AppConfigUpdatedListener) => () => void;
   onGlobalSkillsUpdated: (listener: GlobalSkillsUpdatedListener) => () => void;
 }
@@ -145,6 +151,9 @@ export interface ViboApi {
 export function createViboApi(): ViboApi {
   return {
     getWindowContext: () => ipcRenderer.invoke(ipcChannels.getWindowContext),
+    getPlatform: () => ipcRenderer.invoke(ipcChannels.getPlatform),
+    getTopMenus: () => ipcRenderer.invoke(ipcChannels.getTopMenus),
+    popupTopMenu: (request) => ipcRenderer.invoke(ipcChannels.popupTopMenu, request),
     getAppConfig: () => ipcRenderer.invoke(ipcChannels.getAppConfig),
     updateAppConfig: (request) => ipcRenderer.invoke(ipcChannels.updateAppConfig, request),
     openSettingsWindow: () => ipcRenderer.invoke(ipcChannels.openSettingsWindow),
@@ -228,6 +237,17 @@ export function createViboApi(): ViboApi {
 
       return () => {
         ipcRenderer.off(ipcChannels.menuCommand, wrappedListener);
+      };
+    },
+    onMenuUpdated: (listener) => {
+      const wrappedListener = (_event: Electron.IpcRendererEvent, labels: TopMenuLabel[]) => {
+        listener(labels);
+      };
+
+      ipcRenderer.on(ipcChannels.menuUpdated, wrappedListener);
+
+      return () => {
+        ipcRenderer.off(ipcChannels.menuUpdated, wrappedListener);
       };
     },
     onAppConfigUpdated: (listener) => {

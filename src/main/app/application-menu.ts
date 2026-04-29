@@ -28,6 +28,8 @@ const ABOUT_PANEL_GITHUB_URL = 'https://github.com/xfey/Vibo';
 let menuServices: AppServices | null = null;
 let menuInstallState: 'idle' | 'installed' = 'idle';
 let menuRefreshSequence = 0;
+let cachedMenu: Menu | null = null;
+let cachedTopMenuLabels: { index: number; label: string }[] = [];
 
 function getFocusedWindowRecord(): {
   browserWindow: BrowserWindow | null;
@@ -591,5 +593,50 @@ export async function refreshApplicationMenu(): Promise<void> {
     return;
   }
 
-  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+  const menu = Menu.buildFromTemplate(template);
+  cachedMenu = menu;
+  cachedTopMenuLabels = template.map((item, index) => ({
+    index,
+    label: typeof item.label === 'string' ? item.label : '',
+  }));
+
+  if (process.platform === 'win32') {
+    // Windows: 不显示原生菜单条；改由渲染层在标题栏中渲染并通过 popup 触发。
+    Menu.setApplicationMenu(null);
+  } else {
+    Menu.setApplicationMenu(menu);
+  }
+
+  // 通知所有窗口菜单结构发生变化（Windows 渲染层用于刷新顶层菜单）。
+  for (const browserWindow of BrowserWindow.getAllWindows()) {
+    if (!browserWindow.isDestroyed()) {
+      browserWindow.webContents.send(ipcChannels.menuUpdated, cachedTopMenuLabels);
+    }
+  }
+}
+
+export function getCachedTopMenuLabels(): { index: number; label: string }[] {
+  return cachedTopMenuLabels;
+}
+
+export function popupTopMenu(
+  browserWindow: BrowserWindow,
+  index: number,
+  x: number,
+  y: number,
+): void {
+  if (!cachedMenu) {
+    return;
+  }
+
+  const item = cachedMenu.items[index];
+  if (!item || !item.submenu) {
+    return;
+  }
+
+  item.submenu.popup({
+    window: browserWindow,
+    x: Math.round(x),
+    y: Math.round(y),
+  });
 }

@@ -40,3 +40,13 @@ Vibo keeps the terminal as the center and adds just enough features around it: a
 Contributions are welcome. If you want to help shape Vibo, start with [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 Vibo is released under the [MIT License](./LICENSE).
+
+
+# 方式一：直接调用（最简单）
+powershell -ExecutionPolicy Bypass -File scripts\build-win.ps1
+
+# 方式二：跳过资源重生成
+powershell -ExecutionPolicy Bypass -File scripts\build-win.ps1 -SkipAssets
+
+# 方式三：通过 npm（推荐）
+npm run dist:win

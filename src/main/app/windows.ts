@@ -115,7 +115,40 @@ function getWindowBackgroundColor(appConfig: AppConfig): string {
   return themeDescriptor.tokens['surface-page'] ?? '#f5f6f8';
 }
 
+function getPlatformChromeOptions(appConfig: AppConfig): {
+  titleBarStyle?: 'hidden';
+  trafficLightPosition?: { x: number; y: number };
+  titleBarOverlay?: { color: string; symbolColor: string; height: number };
+} {
+  if (process.platform === 'darwin') {
+    return {
+      titleBarStyle: 'hidden',
+      trafficLightPosition: { x: 14, y: 13 },
+    };
+  }
+
+  if (process.platform === 'win32') {
+    const themeDescriptor = getThemePresetDescriptor(
+      appConfig.appearance.theme,
+      appConfig.appearance.themes,
+      nativeTheme.shouldUseDarkColors ? 'dark' : 'light',
+    );
+    const isDark = themeDescriptor.resolvedTheme === 'dark';
+    return {
+      titleBarStyle: 'hidden',
+      titleBarOverlay: {
+        color: '#00000000',
+        symbolColor: isDark ? '#f3f4f6' : '#1f2937',
+        height: 36,
+      },
+    };
+  }
+
+  return {};
+}
+
 export async function createLauncherWindow(appConfig: AppConfig): Promise<BrowserWindow> {
+  const chrome = getPlatformChromeOptions(appConfig);
   const browserWindow = new BrowserWindow({
     width: 844,
     height: 500,
@@ -123,13 +156,16 @@ export async function createLauncherWindow(appConfig: AppConfig): Promise<Browse
     minHeight: 440,
     backgroundColor: getWindowBackgroundColor(appConfig),
     title: tMain('app.name'),
-    titleBarStyle: process.platform === 'darwin' ? 'hidden' : undefined,
-    trafficLightPosition: process.platform === 'darwin' ? { x: 14, y: 13 } : undefined,
+    ...chrome,
     webPreferences: {
       preload: buildPreloadPath(),
       sandbox: false,
     },
   });
+
+  if (process.platform === 'win32') {
+    browserWindow.setMenu(null);
+  }
 
   trackWindow({
     browserWindow,
@@ -152,6 +188,7 @@ export async function createSettingsWindow(appConfig: AppConfig): Promise<Browse
     return existingRecord.browserWindow;
   }
 
+  const chrome = getPlatformChromeOptions(appConfig);
   const browserWindow = new BrowserWindow({
     width: 1180,
     height: 780,
@@ -159,13 +196,16 @@ export async function createSettingsWindow(appConfig: AppConfig): Promise<Browse
     minHeight: 680,
     backgroundColor: getWindowBackgroundColor(appConfig),
     title: tMain('app.settings.windowTitle'),
-    titleBarStyle: process.platform === 'darwin' ? 'hidden' : undefined,
-    trafficLightPosition: process.platform === 'darwin' ? { x: 14, y: 13 } : undefined,
+    ...chrome,
     webPreferences: {
       preload: buildPreloadPath(),
       sandbox: false,
     },
   });
+
+  // 设置弹窗：永远不展示菜单条（Windows / Linux）。
+  browserWindow.setMenu(null);
+  browserWindow.setMenuBarVisibility(false);
 
   trackWindow({
     browserWindow,
@@ -180,6 +220,7 @@ export async function createSettingsWindow(appConfig: AppConfig): Promise<Browse
 }
 
 export async function createProjectWindow(projectBootstrap: ProjectBootstrapData): Promise<BrowserWindow> {
+  const chrome = getPlatformChromeOptions(projectBootstrap.appConfig);
   const browserWindow = new BrowserWindow({
     width: 1400,
     height: 920,
@@ -187,13 +228,16 @@ export async function createProjectWindow(projectBootstrap: ProjectBootstrapData
     minHeight: 720,
     backgroundColor: getWindowBackgroundColor(projectBootstrap.appConfig),
     title: getProjectWindowTitle(projectBootstrap.project),
-    titleBarStyle: process.platform === 'darwin' ? 'hidden' : undefined,
-    trafficLightPosition: process.platform === 'darwin' ? { x: 14, y: 13 } : undefined,
+    ...chrome,
     webPreferences: {
       preload: buildPreloadPath(),
       sandbox: false,
     },
   });
+
+  if (process.platform === 'win32') {
+    browserWindow.setMenu(null);
+  }
 
   trackWindow({
     browserWindow,

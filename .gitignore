@@ -1,2 +1,63 @@
+# ===== 系统/编辑器 =====
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ===== 项目本地数据 =====
 .vibo/
+
+# ===== 依赖 =====
+node_modules/
+.pnp
+.pnp.js
+jspm_packages/
+
+# ===== 构建产物 =====
+# electron-vite 输出（main / preload / renderer）
+out/
+# Vite 缓存与中间产物
+dist/
+.vite/
+*.tsbuildinfo
+# electron-builder 安装包输出
+release/
+# 通用临时构建目录
+build/Release/
+build/Debug/
+
+# ===== 日志 =====
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ===== 测试与覆盖率 =====
+coverage/
+.nyc_output/
+
+# ===== 环境变量 =====
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# ===== 其他临时文件 =====
+*.tmp
+*.bak
+*.local
+
+# ===== 显式保留的必要构建资源 =====
+# 安装器图标 / 边栏 / 头图 / NSIS 脚本必须入库
+!build/icon.ico
+!build/icon.png
+!build/uninstallerIcon.ico
+!build/installer.nsh
+!build/installerHeader.bmp
+!build/installerSidebar.bmp
+!build/uninstallerSidebar.bmp

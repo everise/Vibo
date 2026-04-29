@@ -4,7 +4,7 @@ import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { homedir } from 'node:os';
 import { createInterface } from 'node:readline';
-import { DatabaseSync } from 'node:sqlite';
+import { DatabaseSync } from './sqlite-shim';
 
 import type { RecentSessionRecord } from '@shared/domain/session';
 import { isLocalProject, type ProjectRef, type SshProjectRef } from '@shared/domain/project';

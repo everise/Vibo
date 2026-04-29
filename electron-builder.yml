@@ -1,0 +1,90 @@
+appId: com.vibo.workbench
+productName: Vibo
+copyright: Copyright © 2026 Vibo
+directories:
+  output: release/${version}
+  buildResources: build
+files:
+  - out/**/*
+  - package.json
+  - "!**/*.map"
+asarUnpack:
+  - "**/node_modules/node-pty/**/*"
+  - "**/node_modules/better-sqlite3/**/*"
+  - "**/*.node"
+electronLanguages:
+  - en-US
+  - zh-CN
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: ${productName}-${version}-Setup-${arch}.${ext}
+  icon: build/icon.ico
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  allowElevation: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Vibo
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
+  menuCategory: false
+  language: "2052"
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/uninstallerIcon.ico
+  installerHeaderIcon: build/icon.ico
+  installerSidebar: build/installerSidebar.bmp
+  uninstallerSidebar: build/uninstallerSidebar.bmp
+  installerHeader: build/installerHeader.bmp
+  include: build/installer.nsh
+mac:
+  category: public.app-category.developer-tools
+  icon: build/icon.png
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+    - target: zip
+      arch:
+        - x64
+        - arm64
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  identity: null
+dmg:
+  title: ${productName} ${version}
+  icon: build/icon.png
+  contents:
+    - x: 130
+      y: 220
+    - x: 410
+      y: 220
+      type: link
+      path: /Applications
+linux:
+  category: Development
+  icon: build/icon.png
+  synopsis: A minimal workbench for vibe coding
+  description: Vibo — A minimal workbench for vibe coding. Multi-agent terminals, projects, and SSH workspaces.
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+    - target: tar.gz
+      arch:
+        - x64
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  desktop:
+    Name: Vibo
+    Comment: A minimal workbench for vibe coding
+    Categories: Development;IDE;
+asar: true
